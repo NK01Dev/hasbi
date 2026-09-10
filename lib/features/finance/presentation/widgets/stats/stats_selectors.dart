@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hasbi/core/theme/app_colors.dart';
 import 'package:hasbi/core/theme/text_styles.dart';
 
 class StatsPeriodSelector extends StatelessWidget {
@@ -21,12 +20,12 @@ class StatsPeriodSelector extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6), // Light grey background
+        color: const Color(0xFFF3F4F6),
         borderRadius: BorderRadius.circular(30.r),
       ),
       child: Row(
         children: List.generate(periods.length, (index) {
-          final isSelected = selectedIndex == (index + 1);
+          final isSelected = selectedIndex == index + 1;
           return Expanded(
             child: GestureDetector(
               onTap: () => onPeriodChanged(index + 1),
@@ -39,7 +38,7 @@ class StatsPeriodSelector extends StatelessWidget {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             spreadRadius: 1,
                           )
@@ -85,17 +84,46 @@ class StatsTypeSelector extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: _buildButton('Expenses', 1)),
-          Expanded(child: _buildButton('Income', 2)),
+          Expanded(
+            child: StatsTypeButton(
+              text: 'Expenses',
+              value: 1,
+              isSelected: selectedType == 1,
+              onTap: () => onTypeChanged(1),
+            ),
+          ),
+          Expanded(
+            child: StatsTypeButton(
+              text: 'Income',
+              value: 2,
+              isSelected: selectedType == 2,
+              onTap: () => onTypeChanged(2),
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildButton(String text, int value) {
-    final isSelected = selectedType == value;
+class StatsTypeButton extends StatelessWidget {
+  const StatsTypeButton({
+    super.key,
+    required this.text,
+    required this.value,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String text;
+  final int value;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => onTypeChanged(value),
+      onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -105,7 +133,7 @@ class StatsTypeSelector extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 4,
                     spreadRadius: 1,
                   )
@@ -125,3 +153,4 @@ class StatsTypeSelector extends StatelessWidget {
     );
   }
 }
+

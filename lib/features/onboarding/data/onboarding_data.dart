@@ -20,13 +20,13 @@ final List<OnboardingModel> onboardingList = [
     title: "Track your expenses easily",
     subtitle: "Manage daily spending in one place",
     imageAsset: "assets/onboarding/img_1.svg",
-    backgroundColor: AppColors.primary.withOpacity(0.15),
+    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
   ),
   OnboardingModel(
     title: "Understand your money",
     subtitle: "Visual reports for income & expenses",
     imageAsset: "assets/onboarding/img_2.svg",
-    backgroundColor: AppColors.secondary.withOpacity(0.15),
+    backgroundColor: AppColors.secondary.withValues(alpha: 0.15),
   ),
   OnboardingModel(
     title: "Stay in control",

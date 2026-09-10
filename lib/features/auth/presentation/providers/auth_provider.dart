@@ -2,9 +2,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/storage/hive_service.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/error_mapper.dart';
-import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../states/auth_state.dart';
+
 
 part 'auth_provider.g.dart';
 

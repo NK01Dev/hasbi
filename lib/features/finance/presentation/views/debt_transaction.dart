@@ -7,8 +7,7 @@ import 'package:intl/intl.dart'; // For date formatting
 // Assuming you have a barrel file or standard navigation
 // If using go_router, keep context.pop(), otherwise use Navigator.pop(context)
 
-import '../../data/models/debt_model.dart';
-import '../viewmodels/ debt_viewmodel.dart';
+import '../viewmodels/debt_viewmodel.dart';
 import '../viewmodels/contact_viewmodel.dart'; // Ensure this path is correct
 
 class DebtTransaction extends HookConsumerWidget {
@@ -31,10 +30,8 @@ class DebtTransaction extends HookConsumerWidget {
     final amountController = useTextEditingController();
     final nameController = useTextEditingController();
     final notesController = useTextEditingController();
-    final reasonController = useTextEditingController(text: "General Loan");
 
     // 3. Access ViewModel
-    final debtNotifier = ref.read(debtViewModelProvider.notifier);
     final debtState = ref.watch(debtViewModelProvider);
     final contactNotifier = ref.read(contactViewModelProvider.notifier);
     final contactState = ref.watch(contactViewModelProvider);
@@ -42,6 +39,7 @@ class DebtTransaction extends HookConsumerWidget {
       Future.microtask(() => contactNotifier.loadContacts());
       return null;
     }, []);
+
 
     // Helper for Date Picker
     Future<void> pickDate() async {
@@ -79,7 +77,7 @@ class DebtTransaction extends HookConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildCloseButton(context),
+                  const DebtCloseButton(),
                   const Text(
                     "Create New Debt",
                     style: TextStyle(
@@ -102,7 +100,8 @@ class DebtTransaction extends HookConsumerWidget {
                     const SizedBox(height: 10),
 
                     // Lent / Borrowed Toggle
-                    _buildToggleSwitch(isLent),
+                    DebtToggleSwitch(isLent: isLent),
+
 
                     const SizedBox(height: 30),
 
@@ -158,8 +157,8 @@ class DebtTransaction extends HookConsumerWidget {
                     const SizedBox(height: 30),
 
                     // Person Name Input
-                    _buildLabel("PERSON NAME"),
-                    _buildTextField(
+                    const DebtFieldLabel(text: "PERSON NAME"),
+                    DebtTextField(
                       controller: nameController,
                       hint: "Who is this for?",
                       suffixIcon: Container(
@@ -175,7 +174,7 @@ class DebtTransaction extends HookConsumerWidget {
                         ),
                       ),
                     ),
-                    _buildLabel("Phone Number "),
+                    const DebtFieldLabel(text: "Phone Number "),
                     DropdownMenu<Contact>(
                       width: double.infinity,
                       initialSelection: contactState.selectedContact,
@@ -183,19 +182,19 @@ class DebtTransaction extends HookConsumerWidget {
                       requestFocusOnTap: true, // Opens keyboard immediately
                       leadingIcon: const Icon(Icons.search),
                       label: const Text('Search Name...'),
-                      inputDecorationTheme: InputDecorationTheme(
+                      inputDecorationTheme: const InputDecorationTheme(
                         filled: true,
                         contentPadding: EdgeInsets.symmetric(vertical: 5.0),
                       ),
                       onSelected: (Contact? contact) {
                         contactNotifier.pickContact();
                       },
-                      dropdownMenuEntries: contactState.contacts!
+                      dropdownMenuEntries: contactState.contacts
                           .map<DropdownMenuEntry<Contact>>((Contact contact) {
                             return DropdownMenuEntry<Contact>(
                               value: contact,
                               label: contact.displayName,
-                              leadingIcon: Icon(Icons.person),
+                              leadingIcon: const Icon(Icons.person),
                             );
                           })
                           .toList(),
@@ -204,8 +203,8 @@ class DebtTransaction extends HookConsumerWidget {
                     const SizedBox(height: 20),
 
                     // Reason / Category
-                    _buildLabel("REASON / CATEGORY"),
-                    _buildDropdownField(text: "General Loan"),
+                    const DebtFieldLabel(text: "REASON / CATEGORY"),
+                    const DebtDropdownField(text: "General Loan"),
 
                     const SizedBox(height: 20),
 
@@ -216,11 +215,11 @@ class DebtTransaction extends HookConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildLabel("DUE DATE"),
+                              const DebtFieldLabel(text: "DUE DATE"),
                               GestureDetector(
                                 onTap: pickDate,
                                 child: AbsorbPointer(
-                                  child: _buildTextField(
+                                  child: DebtTextField(
                                     controller: TextEditingController(
                                       text: selectedDate.value != null
                                           ? DateFormat(
@@ -245,7 +244,8 @@ class DebtTransaction extends HookConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildLabel("REMINDER"),
+                              const DebtFieldLabel(text: "REMINDER"),
+
                               Container(
                                 height: 56,
                                 padding: const EdgeInsets.symmetric(
@@ -256,7 +256,7 @@ class DebtTransaction extends HookConsumerWidget {
                                   borderRadius: BorderRadius.circular(16),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.grey.withOpacity(0.05),
+                                      color: Colors.grey.withValues(alpha: 0.05),
                                       blurRadius: 10,
                                       offset: const Offset(0, 4),
                                     ),
@@ -269,19 +269,19 @@ class DebtTransaction extends HookConsumerWidget {
                                     Text(
                                       "Notify me",
                                       style: TextStyle(
-                                        color: _textColor.withOpacity(0.7),
+                                        color: _textColor.withValues(alpha: 0.7),
                                       ),
                                     ),
                                     Transform.scale(
                                       scale: 0.8,
                                       child: Switch(
                                         value: isReminderOn.value,
-                                        activeColor: Colors.white,
+                                        activeThumbColor: Colors.white,
                                         activeTrackColor: _primaryColor,
                                         inactiveThumbColor: Colors.white,
                                         inactiveTrackColor: _inactiveColor,
                                         trackOutlineColor:
-                                            MaterialStateProperty.all(
+                                            WidgetStateProperty.all(
                                               Colors.transparent,
                                             ),
                                         onChanged: (val) {
@@ -301,8 +301,8 @@ class DebtTransaction extends HookConsumerWidget {
                     const SizedBox(height: 20),
 
                     // Notes
-                    _buildLabel("NOTES (OPTIONAL)"),
-                    _buildTextField(
+                    const DebtFieldLabel(text: "NOTES (OPTIONAL)"),
+                    DebtTextField(
                       controller: notesController,
                       hint: "Add a short description...",
                       maxLines: 3,
@@ -318,7 +318,6 @@ class DebtTransaction extends HookConsumerWidget {
                         onPressed: debtState.isLoading
                             ? null
                             : () {
-                                // TODO: Validation Logic
                                 if (amountController.text.isEmpty ||
                                     nameController.text.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -330,28 +329,11 @@ class DebtTransaction extends HookConsumerWidget {
                                   );
                                   return;
                                 }
-
-                                // Create the model
-                                // final newDebt = DebtModel(
-                                //   id: DateTime.now().toString(), // Or generate UUID
-                                //   amount: double.tryParse(amountController.text) ?? 0.0,
-                                //   fullName: nameController.text,
-                                //
-                                //   iOwe: !isLent.value, // isLent=true means "I Lent" (Owed to me)
-                                //   dueDate: selectedDate.value,
-                                //   notes: notesController.text,
-                                // );
-
-                                // Call ViewModel
-                                // Note: You need a valid userId here from your Auth provider
-                                // debtNotifier.addDebt(newDebt, "current_user_id").then((_) {
-                                //   if (context.mounted) Navigator.pop(context);
-                                // });
                               },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _primaryColor,
                           elevation: 2,
-                          shadowColor: _primaryColor.withOpacity(0.4),
+                          shadowColor: _primaryColor.withValues(alpha: 0.4),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                           ),
@@ -380,33 +362,51 @@ class DebtTransaction extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  // --- Helper Widgets ---
+// --- Decomposed Independent Widgets ---
 
-  Widget _buildCloseButton(BuildContext context) {
+class DebtCloseButton extends StatelessWidget {
+  const DebtCloseButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: 40,
       height: 40,
       decoration: const BoxDecoration(
-        color: _inactiveColor,
+        color: DebtTransaction._inactiveColor,
         shape: BoxShape.circle,
       ),
       child: IconButton(
         padding: EdgeInsets.zero,
         onPressed: () {
-          // Use Navigator or GoRouter depending on your setup
           Navigator.of(context).maybePop();
         },
-        icon: const Icon(Icons.close, color: _textColor, size: 20),
+        icon: const Icon(
+          Icons.close,
+          color: DebtTransaction._textColor,
+          size: 20,
+        ),
       ),
     );
   }
+}
 
-  Widget _buildToggleSwitch(ValueNotifier<bool> isLent) {
+class DebtToggleSwitch extends StatelessWidget {
+  const DebtToggleSwitch({
+    super.key,
+    required this.isLent,
+  });
+
+  final ValueNotifier<bool> isLent;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _inactiveColor,
+        color: DebtTransaction._inactiveColor,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -423,7 +423,7 @@ class DebtTransaction extends HookConsumerWidget {
                   boxShadow: isLent.value
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -436,13 +436,17 @@ class DebtTransaction extends HookConsumerWidget {
                     Icon(
                       Icons.arrow_outward_rounded,
                       size: 16,
-                      color: isLent.value ? _primaryColor : _labelColor,
+                      color: isLent.value
+                          ? DebtTransaction._primaryColor
+                          : DebtTransaction._labelColor,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       "I Lent",
                       style: TextStyle(
-                        color: isLent.value ? _primaryColor : _labelColor,
+                        color: isLent.value
+                            ? DebtTransaction._primaryColor
+                            : DebtTransaction._labelColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -463,7 +467,7 @@ class DebtTransaction extends HookConsumerWidget {
                   boxShadow: !isLent.value
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -476,13 +480,17 @@ class DebtTransaction extends HookConsumerWidget {
                     Icon(
                       Icons.arrow_downward_rounded,
                       size: 16,
-                      color: !isLent.value ? _primaryColor : _labelColor,
+                      color: !isLent.value
+                          ? DebtTransaction._primaryColor
+                          : DebtTransaction._labelColor,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       "I Borrowed",
                       style: TextStyle(
-                        color: !isLent.value ? _primaryColor : _labelColor,
+                        color: !isLent.value
+                            ? DebtTransaction._primaryColor
+                            : DebtTransaction._labelColor,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -495,14 +503,24 @@ class DebtTransaction extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildLabel(String text) {
+class DebtFieldLabel extends StatelessWidget {
+  const DebtFieldLabel({
+    super.key,
+    required this.text,
+  });
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8, left: 4),
       child: Text(
         text,
-        style: TextStyle(
-          color: _labelColor,
+        style: const TextStyle(
+          color: DebtTransaction._labelColor,
           fontSize: 11,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
@@ -510,20 +528,31 @@ class DebtTransaction extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildTextField({
-    required String hint,
-    TextEditingController? controller,
-    Widget? suffixIcon,
-    int maxLines = 1,
-  }) {
+class DebtTextField extends StatelessWidget {
+  const DebtTextField({
+    super.key,
+    required this.hint,
+    this.controller,
+    this.suffixIcon,
+    this.maxLines = 1,
+  });
+
+  final String hint;
+  final TextEditingController? controller;
+  final Widget? suffixIcon;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -532,11 +561,11 @@ class DebtTransaction extends HookConsumerWidget {
       child: TextField(
         controller: controller,
         maxLines: maxLines,
-        style: const TextStyle(color: _textColor),
+        style: const TextStyle(color: DebtTransaction._textColor),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(
-            color: _textColor.withOpacity(0.5),
+            color: DebtTransaction._textColor.withValues(alpha: 0.5),
             fontSize: 14,
           ),
           border: OutlineInputBorder(
@@ -554,8 +583,18 @@ class DebtTransaction extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildDropdownField({required String text}) {
+class DebtDropdownField extends StatelessWidget {
+  const DebtDropdownField({
+    super.key,
+    required this.text,
+  });
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
@@ -563,7 +602,7 @@ class DebtTransaction extends HookConsumerWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: Colors.grey.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -572,10 +611,20 @@ class DebtTransaction extends HookConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(text, style: const TextStyle(color: _textColor, fontSize: 15)),
-          const Icon(Icons.keyboard_arrow_down, color: _labelColor),
+          Text(
+            text,
+            style: const TextStyle(
+              color: DebtTransaction._textColor,
+              fontSize: 15,
+            ),
+          ),
+          const Icon(
+            Icons.keyboard_arrow_down,
+            color: DebtTransaction._labelColor,
+          ),
         ],
       ),
     );
   }
 }
+

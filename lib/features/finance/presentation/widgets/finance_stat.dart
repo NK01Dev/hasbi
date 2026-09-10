@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hasbi/core/theme/spacing_helper.dart';
@@ -22,29 +21,6 @@ class FinanceStat extends StatelessWidget {
     required this.color,
     required this.bgColor,
   });
-// 👇 ADD THIS HELPER FUNCTION
-  String _formatCompact(String amountStr) {
-// 1. Remove any non-numeric characters (like $ or ,) if they exist
-    String cleanStr = amountStr.replaceAll(RegExp(r'[^0-9.]'), '');
-    double? value = double.tryParse(cleanStr);
-
-    if (value == null) return amountStr; // Return original if parsing fails
-
-    if (value >= 1000000000) {
-// Billions (e.g. 1.2B)
-      return '\$${(value / 1000000000).toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '')}B';
-    } else if (value >= 1000000) {
-// Millions (e.g. 10M)
-      return '\$${(value / 1000000).toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '')}M';
-    } else if (value >= 1000) {
-// Thousands (e.g. 10k)
-      return '\$${(value / 1000).toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '')}k';
-    }
-
-// Return as normal number if small
-    return '\$${value.toStringAsFixed(0)}';
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -53,33 +29,29 @@ class FinanceStat extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.background, // Match background for neumorphism
-        borderRadius: BorderRadius.circular(24.r),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.white,
-            offset: const Offset(-8, -8),
-            blurRadius: 16,
-          ),
-          BoxShadow(
-            color: Colors.grey.shade300,
-            offset: const Offset(8, 8),
-            blurRadius: 16,
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Padding(
         padding: SpacingHelper.pAllMedium,
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
               padding: SpacingHelper.pAllSmall,
               decoration: BoxDecoration(
-                color: bgColor.withOpacity(0.4),
+                color: bgColor.withValues(alpha: 0.4),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: color.withOpacity(0.1),
+                    color: color.withValues(alpha: 0.1),
                     blurRadius: 8,
                     spreadRadius: 2,
                   )

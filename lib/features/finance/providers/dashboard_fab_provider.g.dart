@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of ' debt_viewmodel.dart';
+part of 'dashboard_fab_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -9,51 +9,50 @@ part of ' debt_viewmodel.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(DebtViewModel)
-final debtViewModelProvider = DebtViewModelProvider._();
+@ProviderFor(FabExpanded)
+final fabExpandedProvider = FabExpandedProvider._();
 
-final class DebtViewModelProvider
-    extends $NotifierProvider<DebtViewModel, DebtState> {
-  DebtViewModelProvider._()
+final class FabExpandedProvider extends $NotifierProvider<FabExpanded, bool> {
+  FabExpandedProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'debtViewModelProvider',
+        name: r'fabExpandedProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$debtViewModelHash();
+  String debugGetCreateSourceHash() => _$fabExpandedHash();
 
   @$internal
   @override
-  DebtViewModel create() => DebtViewModel();
+  FabExpanded create() => FabExpanded();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(DebtState value) {
+  Override overrideWithValue(bool value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<DebtState>(value),
+      providerOverride: $SyncValueProvider<bool>(value),
     );
   }
 }
 
-String _$debtViewModelHash() => r'f66c8e3ff19d36aa7a92c18c76c7385261087910';
+String _$fabExpandedHash() => r'e384b58d3edcfa22f8fc64715a114b9041e665ff';
 
-abstract class _$DebtViewModel extends $Notifier<DebtState> {
-  DebtState build();
+abstract class _$FabExpanded extends $Notifier<bool> {
+  bool build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final ref = this.ref as $Ref<DebtState, DebtState>;
+    final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<DebtState, DebtState>,
-              DebtState,
+              AnyNotifier<bool, bool>,
+              bool,
               Object?,
               Object?
             >;

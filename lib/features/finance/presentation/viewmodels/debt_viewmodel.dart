@@ -1,12 +1,12 @@
 import 'package:hasbi/features/finance/presentation/viewmodels/debt_state.dart';
 import 'package:hasbi/features/finance/providers/finance_provider.dart';
-import 'package:hasbi/features/finance/providers/mocking_finance_provider.dart';
-import 'package:hooks_riverpod/legacy.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/models/debt_model.dart';
 import '../../domain/repositories/finance_repository.dart';
-part ' debt_viewmodel.g.dart';
+
+part 'debt_viewmodel.g.dart';
+
 @riverpod
 class DebtViewModel extends _$DebtViewModel {
   late FinanceRepository _repository;

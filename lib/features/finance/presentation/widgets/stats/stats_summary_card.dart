@@ -18,8 +18,9 @@ class StatsSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Determine what to show in the chart
-    final chartData = isExpenseSelected ? data.expensesByCategory : data.incomesByCategory;
-    
+    final chartData =
+        isExpenseSelected ? data.expensesByCategory : data.incomesByCategory;
+
     // Check if we have data
     final bool hasData = chartData.isNotEmpty;
 
@@ -31,7 +32,7 @@ class StatsSummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -44,16 +45,22 @@ class StatsSummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildTotalInfo('Monthly Spending', data.totalExpense, -12), // negative implies saved? or less spending? 
-              // For design matching, let's assume we want to show both or switch based on selection?
-              // The image shows BOTH spending and income.
+              StatsTotalInfoItem(
+                label: 'Monthly Spending',
+                amount: data.totalExpense,
+                percentage: -12,
+              ),
             ],
           ),
           SizedBox(height: 12.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildTotalInfo('Monthly Income', data.totalIncome, 8.5),
+              StatsTotalInfoItem(
+                label: 'Monthly Income',
+                amount: data.totalIncome,
+                percentage: 8.5,
+              ),
             ],
           ),
 
@@ -78,18 +85,34 @@ class StatsSummaryCard extends StatelessWidget {
           SizedBox(height: SpacingHelper.lg),
 
           // Legend Grid
-          if (hasData) _buildLegendGrid(isExpenseSelected ? data.categoryBreakdown : data.incomeCategoryBreakdown),
+          if (hasData)
+            StatsLegendGrid(
+              stats: isExpenseSelected
+                  ? data.categoryBreakdown
+                  : data.incomeCategoryBreakdown,
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildTotalInfo(String label, double amount, double percentage) {
-    final isPositive = percentage >= 0;
-    final color = isPositive ? const Color(0xFF4CAF50) : const Color(0xFF4CAF50); // Image uses green for both "saved" and "up"
-    // Actually image has arrows: Down arrow 12% (Green), Up arrow 8.5% (Green).
-    // Green usually means "Good". Less spending is good, More income is good.
-    
+class StatsTotalInfoItem extends StatelessWidget {
+  final String label;
+  final double amount;
+  final double percentage;
+
+  const StatsTotalInfoItem({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.percentage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Color(0xFF4CAF50);
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,13 +130,15 @@ class StatsSummaryCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Row(
                   children: [
                     Icon(
-                      percentage >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                      percentage >= 0
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
                       size: 12.sp,
                       color: color,
                     ),
@@ -142,11 +167,20 @@ class StatsSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildLegendGrid(List<CategoryStat> stats) {
-    // Show top 4 or all? Image shows 6 items in a 2-column grid.
+class StatsLegendGrid extends StatelessWidget {
+  final List<CategoryStat> stats;
+
+  const StatsLegendGrid({
+    super.key,
+    required this.stats,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final itemsToShow = stats.take(6).toList();
-    
+
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),

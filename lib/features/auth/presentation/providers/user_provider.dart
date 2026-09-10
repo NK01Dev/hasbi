@@ -1,9 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:appwrite/models.dart' as appwrite;
 import '../../../../core/utils/app_logger.dart';
-import '../providers/auth_provider.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/models/user_model.dart';
+
 
 part 'user_provider.g.dart';
 

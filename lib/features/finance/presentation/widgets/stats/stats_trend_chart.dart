@@ -51,16 +51,16 @@ class StatsTrendChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              _buildHeaderItem(
-                'Expense\nTrend',
-                expenseAvg,
-                const Color(0xFF1E556B),
+              StatsTrendHeaderItem(
+                title: 'Expense\nTrend',
+                avg: expenseAvg,
+                color: const Color(0xFF1E556B),
               ), // Dark Blue
               SizedBox(width: 24.w),
-              _buildHeaderItem(
-                'Income\nTrend',
-                incomeAvg,
-                const Color(0xFF4CAF50),
+              StatsTrendHeaderItem(
+                title: 'Income\nTrend',
+                avg: incomeAvg,
+                color: const Color(0xFF4CAF50),
               ), // Green
             ],
           ),
@@ -96,8 +96,9 @@ class StatsTrendChart extends StatelessWidget {
                       reservedSize: 30.h,
                       getTitlesWidget: (value, meta) {
                         final index = value.toInt();
-                        if (index < 0 || index >= expenseTrend.length)
+                        if (index < 0 || index >= expenseTrend.length) {
                           return const SizedBox();
+                        }
                         // Use expense trend date for labels (assuming same buckets)
                         return Padding(
                           padding: EdgeInsets.only(top: 8.h),
@@ -160,7 +161,38 @@ class StatsTrendChart extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderItem(String title, double avg, Color color) {
+  String _getBottomLabel(DateTime date, StatsPeriod period, int index) {
+    // Simplified label logic
+    switch (period) {
+      case StatsPeriod.day:
+        return '${date.hour}';
+      case StatsPeriod.week:
+        // return DateFormat('E').format(date).substring(0, 1);
+        // Standardize: "MON", "FRI", "SUN" shown in image
+        const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+        return days[date.weekday - 1];
+      case StatsPeriod.month:
+        return '${date.day}';
+      case StatsPeriod.year:
+        return '${date.month}';
+    }
+  }
+}
+
+class StatsTrendHeaderItem extends StatelessWidget {
+  final String title;
+  final double avg;
+  final Color color;
+
+  const StatsTrendHeaderItem({
+    super.key,
+    required this.title,
+    required this.avg,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -178,22 +210,5 @@ class StatsTrendChart extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String _getBottomLabel(DateTime date, StatsPeriod period, int index) {
-    // Simplified label logic
-    switch (period) {
-      case StatsPeriod.day:
-        return '${date.hour}';
-      case StatsPeriod.week:
-        // return DateFormat('E').format(date).substring(0, 1);
-        // Standardize: "MON", "FRI", "SUN" shown in image
-        const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-        return days[date.weekday - 1];
-      case StatsPeriod.month:
-        return '${date.day}';
-      case StatsPeriod.year:
-        return '${date.month}';
-    }
   }
 }

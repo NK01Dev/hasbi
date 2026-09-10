@@ -11,7 +11,6 @@ import '../../data/models/goal_model.dart';
 import '../../providers/goals_provider.dart';
 import '../widgets/goal_chart_widget.dart';
 import '../widgets/goal_progress_item.dart';
-import 'add_goal_view.dart';
 
 class GoalsView extends ConsumerWidget {
   const GoalsView({super.key});
@@ -20,7 +19,6 @@ class GoalsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(goalsProvider);
 
-    // FIX 2: Accessing getters via state object
     final totalSaved = state.totalSaved;
     final totalTarget = state.totalTarget;
 
@@ -30,12 +28,10 @@ class GoalsView extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: state.isLoading && state.goals.isEmpty
-            ? const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              )
+        child: state.isLoading
+            ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: EdgeInsets.symmetric(
@@ -48,20 +44,20 @@ class GoalsView extends ConsumerWidget {
                     SizedBox(height: SpacingHelper.md),
 
                     // --- Header Section ---
-                    _buildHeader(
-                      context,
-                      currencyFormat.format(totalSaved),
-                      totalSaved,
-                      totalTarget,
+                    GoalsTotalSavedHeader(
+                      amount: currencyFormat.format(totalSaved),
+                      saved: totalSaved,
+                      target: totalTarget,
                     ),
 
                     SizedBox(height: SpacingHelper.xl),
 
                     // --- Chart Section ---
-                    if (state.goals.isNotEmpty) _buildChartSection(state.goals),
+                    if (state.goals.isNotEmpty)
+                      GoalsDistributionCard(goals: state.goals),
 
                     if (state.goals.isEmpty) ...[
-                      Center(
+                      const Center(
                         child: EmptyWidget(
                           message: 'No goals yet. Start saving!',
                         ),
@@ -69,46 +65,63 @@ class GoalsView extends ConsumerWidget {
                       SizedBox(height: 100.h),
                     ],
 
-                    SizedBox(height: SpacingHelper.xl),
-
                     // --- Active Goals List ---
                     if (state.goals.isNotEmpty) ...[
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Active Goals',
-                            style: TextStyleHelper.textStyle20(
-                              color: AppColors.textPrimary,
+                            "Active Goals",
+                            style: TextStyleHelper.textStyle18(
                               fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            "${state.goals.length} Goals",
+                            style: TextStyleHelper.textStyle14(
+                              color: AppColors.textSecondary,
                             ),
                           ),
                         ],
                       ),
                       SizedBox(height: SpacingHelper.md),
-
-                      ...state.goals.map(
-                        (goal) => Padding(
-                          padding: EdgeInsets.only(bottom: SpacingHelper.md),
-                          child: GoalProgressItem(goal: goal),
-                        ),
+                      ListView.separated(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: state.goals.length,
+                        separatorBuilder: (context, index) =>
+                            SizedBox(height: SpacingHelper.md),
+                        itemBuilder: (context, index) {
+                          final goal = state.goals[index];
+                          return GoalProgressItem(
+                            goal: goal,
+                          );
+                        },
                       ),
-
-                      SizedBox(height: 80.h), // Space for FAB
                     ],
+                    SizedBox(height: 100.h), // Bottom padding for FAB
                   ],
                 ),
               ),
       ),
     );
   }
+}
 
-  Widget _buildHeader(
-    BuildContext context,
-    String amount,
-    double saved,
-    double target,
-  ) {
+class GoalsTotalSavedHeader extends StatelessWidget {
+  const GoalsTotalSavedHeader({
+    super.key,
+    required this.amount,
+    required this.saved,
+    required this.target,
+  });
+
+  final String amount;
+  final double saved;
+  final double target;
+
+  @override
+  Widget build(BuildContext context) {
     final trend = (target > 0 ? (saved / target * 100) : 0).toStringAsFixed(0);
 
     return Container(
@@ -119,7 +132,7 @@ class GoalsView extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
+            color: AppColors.primary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
           ),
@@ -133,7 +146,7 @@ class GoalsView extends ConsumerWidget {
               Container(
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
@@ -176,8 +189,18 @@ class GoalsView extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildChartSection(List<GoalModel> goals) {
+class GoalsDistributionCard extends StatelessWidget {
+  const GoalsDistributionCard({
+    super.key,
+    required this.goals,
+  });
+
+  final List<GoalModel> goals;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.all(SpacingHelper.lg),
       decoration: BoxDecoration(
@@ -185,7 +208,7 @@ class GoalsView extends ConsumerWidget {
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -200,7 +223,6 @@ class GoalsView extends ConsumerWidget {
           SizedBox(height: SpacingHelper.md),
           SizedBox(
             height: 200.h,
-            // FIX 3: Explicitly passing List<GoalModel>
             child: GoalChartWidget(goals: goals),
           ),
         ],

@@ -20,4 +20,6 @@ class TransactionDisplayModel {
     required this.icon,
     required this.isExpense,
   });
+
+  bool get isIncome => !isExpense;
 }

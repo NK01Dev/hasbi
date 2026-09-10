@@ -130,7 +130,7 @@ class OnboardingPage extends HookWidget {
                                     style: TextStyleHelper.textStyle16(
                                       color: isLightBg
                                           ? AppColors.textSecondary
-                                          : AppColors.textSecondary.withOpacity(0.8),
+                                          : AppColors.textSecondary.withValues(alpha: 0.8),
                                     ),
                                   ),
 
@@ -144,7 +144,7 @@ class OnboardingPage extends HookWidget {
                                       dotHeight: isLargeScreen ? 10 : 10.h,
                                       dotWidth: isLargeScreen ? 10 : 10.w,
                                       activeDotColor: AppColors.primary,
-                                      dotColor: AppColors.black.withOpacity(0.1),
+                                      dotColor: AppColors.black.withValues(alpha: 0.1),
                                     ),
                                   ),
                                   // --------------------------------
@@ -172,7 +172,7 @@ class OnboardingPage extends HookWidget {
                                       borderRadius: BorderRadius.circular(isLargeScreen ? 16 : 16.r),
                                     ),
                                     elevation: 2,
-                                    shadowColor: Colors.black.withOpacity(0.1),
+                                    shadowColor: Colors.black.withValues(alpha: 0.1),
                                   ),
                                   child: Text(
                                     index == onboardingList.length - 1

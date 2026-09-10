@@ -40,7 +40,7 @@ final class DeleteTransactionNotifierProvider
 }
 
 String _$deleteTransactionNotifierHash() =>
-    r'98d14fc4fa23e74f6d6dcef80674fdd97dc3f7b5';
+    r'42c948d7570b63bc979376eaea9005723fc6292e';
 
 /// Manages soft-delete, restore, and confirmed hard-delete of transactions
 /// through the consolidated `finance-api-v1` function.

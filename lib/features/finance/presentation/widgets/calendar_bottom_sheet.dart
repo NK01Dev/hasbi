@@ -239,7 +239,7 @@ class _CalendarBottomSheetState extends State<CalendarBottomSheet> {
                   Container(
                     padding: EdgeInsets.all(8.w),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Icon(
@@ -353,7 +353,7 @@ class _CalendarBottomSheetState extends State<CalendarBottomSheet> {
                     color: isStartOrEnd
                         ? AppColors.primary
                         : isInRange
-                        ? AppColors.primary.withOpacity(0.15)
+                        ? AppColors.primary.withValues(alpha: 0.15)
                         : Colors.transparent,
                     shape: BoxShape.circle,
                   ),

@@ -29,7 +29,7 @@ class CategoryGridItem extends StatelessWidget {
             width: 64.w,
             height: 64.w,
             decoration: BoxDecoration(
-              color: category.color.withOpacity(0.12),
+              color: category.color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
               border: isSelected
                   ? Border.all(color: category.color, width: 2)

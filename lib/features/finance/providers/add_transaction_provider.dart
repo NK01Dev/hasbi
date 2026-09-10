@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:hasbi/features/finance/providers/stats_provider.dart';
-import 'package:hasbi/features/finance/providers/transaction_provider.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
-import '../../../core/providers/session_provider.dart';
-import '../data/models/category_model.dart';
-import '../data/models/finance_enums.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/providers/session_provider.dart';
+import '../../../core/storage/hive_service.dart';
+import '../data/models/category_model.dart';
 import '../data/models/expense_model.dart';
+import '../data/models/finance_enums.dart';
 import '../data/models/income_model.dart';
 import 'finance_provider.dart';
 import 'home_provider.dart';
-import '../../../core/storage/hive_service.dart';
 import 'raw_finance_provider.dart';
+import 'stats_provider.dart';
+import 'transaction_provider.dart';
+
+part 'add_transaction_provider.g.dart';
 
 // ===== UI STATE =====
 class AddTransactionState {
@@ -53,11 +54,14 @@ class AddTransactionState {
   }
 
   String? get validationError {
-    if (selectedCategory == null) return "Please select a category";
+    if (selectedCategory == null) {
+      return "Please select a category";
+    }
     final cleanAmount = amount.replaceAll(RegExp(r'[^\d.]'), '');
     final amountValue = double.tryParse(cleanAmount);
-    if (amountValue == null || amountValue <= 0)
+    if (amountValue == null || amountValue <= 0) {
       return "Please enter a valid amount";
+    }
     return null;
   }
 
@@ -85,12 +89,12 @@ class AddTransactionState {
 }
 
 // ===== VIEW MODEL =====
-class AddTransactionNotifier extends StateNotifier<AddTransactionState> {
-  final Ref ref;
-  final TransactionType transactionType;
-
-  AddTransactionNotifier(this.ref, this.transactionType)
-    : super(AddTransactionState.initial());
+@riverpod
+class AddTransactionNotifier extends _$AddTransactionNotifier {
+  @override
+  AddTransactionState build(TransactionType transactionType) {
+    return AddTransactionState.initial();
+  }
 
   // UI Actions
   void setCategory(CategoryModel category) {
@@ -112,7 +116,9 @@ class AddTransactionNotifier extends StateNotifier<AddTransactionState> {
   // Load existing transaction
   Future<void> loadTransaction(String transactionId) async {
     final userId = ref.read(currentUserIdProvider);
-    if (userId == null) return;
+    if (userId == null) {
+      return;
+    }
 
     state = state.copyWith(isLoading: true);
 
@@ -170,7 +176,9 @@ class AddTransactionNotifier extends StateNotifier<AddTransactionState> {
     required String note,
   }) async {
     final userId = ref.read(currentUserIdProvider);
-    if (userId == null) return false;
+    if (userId == null) {
+      return false;
+    }
 
     // Validate amount
     final cleanAmountString = amount.replaceAll(RegExp(r'[^\d.]'), '');
@@ -252,11 +260,3 @@ class AddTransactionNotifier extends StateNotifier<AddTransactionState> {
     }
   }
 }
-
-final addTransactionProvider = StateNotifierProvider.autoDispose
-    .family<AddTransactionNotifier, AddTransactionState, TransactionType>((
-      ref,
-      type,
-    ) {
-      return AddTransactionNotifier(ref, type);
-    });

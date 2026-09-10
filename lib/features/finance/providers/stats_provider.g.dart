@@ -314,7 +314,7 @@ final class StatisticsNotifierProvider
 }
 
 String _$statisticsNotifierHash() =>
-    r'e52858b5d7e9aa5da0f2e92e5c936addc32e532a';
+    r'731a228b06c16d536b2153ece69e558a21a24569';
 
 final class StatisticsNotifierFamily extends $Family
     with

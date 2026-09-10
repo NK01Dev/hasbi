@@ -13,11 +13,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/finance_enums.dart';
-
 import '../../providers/add_transaction_provider.dart';
 import '../../utils/date_format_helper.dart';
 import '../widgets/amount_input_field.dart';
-
 import '../widgets/category_picker_sheet.dart';
 import '../widgets/date_time_picker_sheet.dart';
 
@@ -101,7 +99,9 @@ class AddTransactionView extends HookConsumerWidget {
                 height: 44.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                  border: Border.all(
+                    color: Colors.grey.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Icon(Icons.arrow_back, color: Colors.black, size: 20.sp),
               ),
@@ -117,9 +117,10 @@ class AddTransactionView extends HookConsumerWidget {
         ),
         centerTitle: true,
       ),
-      body: _buildBody(
+      body: AddTransactionBody(
         state: state,
         isEditing: isEditing,
+        transactionId: transactionId,
         amountController: amountController,
         noteController: noteController,
         primaryColor: primaryColor,
@@ -130,8 +131,6 @@ class AddTransactionView extends HookConsumerWidget {
         },
         currencyFormatter: currencyFormatter,
         categories: categories,
-        context: context,
-        ref: ref,
         notifier: notifier,
       ),
       bottomNavigationBar: SafeArea(
@@ -188,21 +187,38 @@ class AddTransactionView extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildBody({
-    required AddTransactionState state,
-    required bool isEditing,
-    required TextEditingController amountController,
-    required TextEditingController noteController,
-    required Color primaryColor,
-    required bool isExpense,
-    required ValueChanged<TransactionType> onTypeChanged,
-    required TextInputFormatter currencyFormatter,
-    required List<CategoryModel> categories,
-    required BuildContext context,
-    required WidgetRef ref,
-    required dynamic notifier,
-  }) {
+class AddTransactionBody extends StatelessWidget {
+  final AddTransactionState state;
+  final bool isEditing;
+  final String? transactionId;
+  final TextEditingController amountController;
+  final TextEditingController noteController;
+  final Color primaryColor;
+  final bool isExpense;
+  final ValueChanged<TransactionType> onTypeChanged;
+  final TextInputFormatter currencyFormatter;
+  final List<CategoryModel> categories;
+  final AddTransactionNotifier notifier;
+
+  const AddTransactionBody({
+    super.key,
+    required this.state,
+    required this.isEditing,
+    this.transactionId,
+    required this.amountController,
+    required this.noteController,
+    required this.primaryColor,
+    required this.isExpense,
+    required this.onTypeChanged,
+    required this.currencyFormatter,
+    required this.categories,
+    required this.notifier,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     if (isEditing && state.isLoading && state.id == null) {
       return const LoadingWidget(message: 'Loading transaction...');
     }
@@ -210,7 +226,9 @@ class AddTransactionView extends HookConsumerWidget {
       return custom.ErrorWidget(
         errorMessage: state.errorMessage!,
         onRetry: () {
-          if (transactionId != null) notifier.loadTransaction(transactionId!);
+          if (transactionId != null) {
+            notifier.loadTransaction(transactionId!);
+          }
         },
       );
     }
@@ -223,7 +241,11 @@ class AddTransactionView extends HookConsumerWidget {
           SizedBox(height: 20.h),
 
           // Toggle Switch
-          if (!isEditing) _buildToggle(isExpense, onTypeChanged),
+          if (!isEditing)
+            TransactionTypeToggle(
+              isExpense: isExpense,
+              onChanged: onTypeChanged,
+            ),
 
           SizedBox(height: 48.h),
 
@@ -237,58 +259,78 @@ class AddTransactionView extends HookConsumerWidget {
           SizedBox(height: 48.h),
 
           // Category
-          _buildFieldLabel("CATEGORY"),
-          _buildContainerField(
-            icon: FontAwesomeIcons.mugHot,
-            iconColor: primaryColor,
-            text: state.selectedCategory?.name ?? "Select Category",
-            textColor: state.selectedCategory != null
-                ? Colors.black
-                : Colors.grey,
-            onTap: () => CategoryPickerSheet.show(
-              context: context,
-              ref: ref,
-              categories: categories,
-              selectedCategory: state.selectedCategory,
-              onCategorySelected: (cat) => notifier.setCategory(cat),
-              accentColor: primaryColor,
-            ),
-            trailingIcon: FontAwesomeIcons.chevronDown,
+          const TransactionFieldLabel(label: "CATEGORY"),
+          Consumer(
+            builder: (context, ref, _) {
+              return TransactionContainerField(
+                icon: FontAwesomeIcons.mugHot,
+                iconColor: primaryColor,
+                text: state.selectedCategory?.name ?? "Select Category",
+                textColor: state.selectedCategory != null
+                    ? Colors.black
+                    : Colors.grey,
+                onTap: () => CategoryPickerSheet.show(
+                  context: context,
+                  ref: ref,
+                  categories: categories,
+                  selectedCategory: state.selectedCategory,
+                  onCategorySelected: (cat) => notifier.setCategory(cat),
+                  accentColor: primaryColor,
+                ),
+                trailingIcon: FontAwesomeIcons.chevronDown,
+              );
+            },
           ),
 
           SizedBox(height: 24.h),
 
           // Date
-          _buildFieldLabel("DATE"),
-          _buildContainerField(
-            icon: FontAwesomeIcons.calendar,
-            iconColor: AppColors.primary,
-            text: DateFormatHelper.formatDate(state.selectedDate),
-            textColor: Colors.black,
-            onTap: () => DateTimePickerSheet.show(
-              context: context,
-              ref: ref,
-              currentDate: state.selectedDate,
-              currentTime: state.selectedTime,
-              onDateChanged: (date) => notifier.setDate(date),
-              onTimeChanged: (time) => notifier.setTime(time),
-            ),
-            trailingIcon: FontAwesomeIcons.chevronDown,
+          const TransactionFieldLabel(label: "DATE"),
+          Consumer(
+            builder: (context, ref, _) {
+              return TransactionContainerField(
+                icon: FontAwesomeIcons.calendar,
+                iconColor: AppColors.primary,
+                text: DateFormatHelper.formatDate(state.selectedDate),
+                textColor: Colors.black,
+                onTap: () => DateTimePickerSheet.show(
+                  context: context,
+                  ref: ref,
+                  currentDate: state.selectedDate,
+                  currentTime: state.selectedTime,
+                  onDateChanged: (date) => notifier.setDate(date),
+                  onTimeChanged: (time) => notifier.setTime(time),
+                ),
+                trailingIcon: FontAwesomeIcons.chevronDown,
+              );
+            },
           ),
 
           SizedBox(height: 24.h),
 
           // Note
-          _buildFieldLabel("NOTE"),
-          _buildNoteField(noteController),
+          const TransactionFieldLabel(label: "NOTE"),
+          TransactionNoteField(controller: noteController),
 
           SizedBox(height: 40.h),
         ],
       ),
     );
   }
+}
 
-  Widget _buildToggle(bool isExpense, ValueChanged<TransactionType> onChanged) {
+class TransactionTypeToggle extends StatelessWidget {
+  final bool isExpense;
+  final ValueChanged<TransactionType> onChanged;
+
+  const TransactionTypeToggle({
+    super.key,
+    required this.isExpense,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       height: 48.h,
       decoration: BoxDecoration(
@@ -308,7 +350,7 @@ class AddTransactionView extends HookConsumerWidget {
                   boxShadow: isExpense
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -336,7 +378,7 @@ class AddTransactionView extends HookConsumerWidget {
                   boxShadow: !isExpense
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),
@@ -358,8 +400,15 @@ class AddTransactionView extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildFieldLabel(String label) {
+class TransactionFieldLabel extends StatelessWidget {
+  final String label;
+
+  const TransactionFieldLabel({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
       child: Text(
@@ -367,21 +416,34 @@ class AddTransactionView extends HookConsumerWidget {
         style: TextStyle(
           fontSize: 12.sp,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.withOpacity(0.8),
+          color: Colors.grey.withValues(alpha: 0.8),
           letterSpacing: 1.2,
         ),
       ),
     );
   }
+}
 
-  Widget _buildContainerField({
-    required IconData icon,
-    required Color iconColor,
-    required String text,
-    required Color textColor,
-    required VoidCallback onTap,
-    IconData? trailingIcon,
-  }) {
+class TransactionContainerField extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String text;
+  final Color textColor;
+  final VoidCallback onTap;
+  final IconData? trailingIcon;
+
+  const TransactionContainerField({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.text,
+    required this.textColor,
+    required this.onTap,
+    this.trailingIcon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12.r),
@@ -417,7 +479,7 @@ class AddTransactionView extends HookConsumerWidget {
             if (trailingIcon != null)
               FaIcon(
                 trailingIcon,
-                color: Colors.grey.withOpacity(0.6),
+                color: Colors.grey.withValues(alpha: 0.6),
                 size: 14.sp,
               ),
           ],
@@ -425,8 +487,15 @@ class AddTransactionView extends HookConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildNoteField(TextEditingController controller) {
+class TransactionNoteField extends StatelessWidget {
+  final TextEditingController controller;
+
+  const TransactionNoteField({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       height: 56.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -457,7 +526,7 @@ class AddTransactionView extends HookConsumerWidget {
               decoration: InputDecoration(
                 hintText: "Add a note...",
                 hintStyle: TextStyleHelper.textStyle16(
-                  color: Colors.grey.withOpacity(0.8),
+                  color: Colors.grey.withValues(alpha: 0.8),
                 ),
                 border: InputBorder.none,
               ),

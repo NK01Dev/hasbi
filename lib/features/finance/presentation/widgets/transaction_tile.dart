@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:hasbi/core/theme/spacing_helper.dart';
 import 'package:hasbi/core/theme/text_styles.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -26,7 +25,10 @@ class TransactionTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final amountStr = '${transaction.isExpense ? '-' : '+'} \$ ${transaction.amount.toStringAsFixed(0)}';
+    final isIncome = transaction.isIncome;
+    final prefix = isIncome ? '+' : '-';
+    final amountColor = isIncome ? AppColors.success : AppColors.error;
+    final amountStr = '$prefix \$ ${transaction.amount.toStringAsFixed(0)}';
     final timeStr = DateFormat.jm().format(transaction.date);
 
     return Container(
@@ -36,7 +38,7 @@ class TransactionTile extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 15,
             offset: const Offset(0, 4),
           ),
@@ -52,7 +54,7 @@ class TransactionTile extends ConsumerWidget {
             children: [
               SlidableAction(
                 onPressed: (context) => _handleEdit(context),
-                backgroundColor: AppColors.info.withOpacity(0.9),
+                backgroundColor: AppColors.info.withValues(alpha: 0.9),
                 foregroundColor: Colors.white,
                 icon: Icons.edit_rounded,
                 label: 'Edit',
@@ -65,7 +67,7 @@ class TransactionTile extends ConsumerWidget {
             children: [
               SlidableAction(
                 onPressed: (context) => _handleDelete(context, ref),
-                backgroundColor: AppColors.error.withOpacity(0.9),
+                backgroundColor: AppColors.error.withValues(alpha: 0.9),
                 foregroundColor: Colors.white,
                 icon: Icons.delete_rounded,
                 label: 'Delete',
@@ -85,7 +87,7 @@ class TransactionTile extends ConsumerWidget {
                       width: 48.w,
                       height: 48.w,
                       decoration: BoxDecoration(
-                        color: transaction.color.withOpacity(0.12),
+                        color: transaction.color.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(14.r),
                       ),
                       child: Icon(
@@ -128,7 +130,7 @@ class TransactionTile extends ConsumerWidget {
                       amountStr,
                       style: TextStyleHelper.textStyle16(
                         fontWeight: FontWeight.w800,
-                        color: transaction.isExpense ? AppColors.error : AppColors.success,
+                        color: amountColor,
                       ),
                     ),
                   ],

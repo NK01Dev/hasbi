@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:hasbi/features/finance/data/models/finance_enums.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../providers/stats_provider.dart';
 import '../../providers/transaction_provider.dart';
+
 import '../../../../core/theme/spacing_helper.dart';
 import '../../../../core/theme/text_styles.dart';
 
@@ -67,7 +67,7 @@ class _ModeButton extends ConsumerWidget {
             boxShadow: isSelected
                 ? [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),

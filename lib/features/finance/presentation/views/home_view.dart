@@ -142,8 +142,8 @@ class HomeView extends HookConsumerWidget {
                                   (homeState.data?.balancePercentageChange ??
                                           0) >=
                                       0
-                                  ? AppColors.success.withOpacity(0.1)
-                                  : AppColors.error.withOpacity(0.1),
+                                  ? AppColors.success.withValues(alpha: 0.1)
+                                  : AppColors.error.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20.r),
                             ),
                             child: Row(
@@ -238,7 +238,7 @@ class HomeView extends HookConsumerWidget {
                       borderRadius: BorderRadius.circular(12.r),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -246,7 +246,7 @@ class HomeView extends HookConsumerWidget {
                     ),
                     child: DropdownButtonFormField<StatsPeriod>(
                       isExpanded: true,
-                      value: homeState.selectedFilter,
+                      initialValue: homeState.selectedFilter,
                       decoration: InputDecoration(
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12.w,
@@ -317,7 +317,7 @@ class HomeView extends HookConsumerWidget {
                         borderRadius: BorderRadius.circular(28.r),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 25,
                             offset: const Offset(0, 8),
                           ),

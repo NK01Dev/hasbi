@@ -20,7 +20,7 @@ class ThemeHelper {
           : null,
       suffixIcon: suffixIcon,
       labelStyle: TextStyleHelper.textStyle14(color: AppColors.textSecondary),
-      hintStyle: TextStyleHelper.textStyle14(color: AppColors.textSecondary.withOpacity(0.5)),
+      hintStyle: TextStyleHelper.textStyle14(color: AppColors.textSecondary.withValues(alpha: 0.5)),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -52,7 +52,7 @@ class ThemeHelper {
     borderRadius: BorderRadius.circular(24.r),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.04),
+        color: Colors.black.withValues(alpha: 0.04),
         blurRadius: 20,
         offset: const Offset(0, 10),
       ),
@@ -65,7 +65,7 @@ class ThemeHelper {
     borderRadius: BorderRadius.circular(12.r),
     boxShadow: [
       BoxShadow(
-        color: AppColors.primary.withOpacity(0.3),
+        color: AppColors.primary.withValues(alpha: 0.3),
         blurRadius: 8,
         offset: const Offset(0, 4),
       ),

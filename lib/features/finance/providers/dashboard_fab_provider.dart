@@ -1,4 +1,17 @@
-import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/legacy.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final fabExpandedProvider = StateProvider<bool>((ref) => false);
+part 'dashboard_fab_provider.g.dart';
+
+@riverpod
+class FabExpanded extends _$FabExpanded {
+  @override
+  bool build() => false;
+
+  void toggle([bool? value]) {
+    state = value ?? !state;
+  }
+
+  void set(bool value) {
+    state = value;
+  }
+}

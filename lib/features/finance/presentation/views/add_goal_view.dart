@@ -14,7 +14,6 @@ import '../../../../core/theme/text_styles.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/finance_enums.dart';
 import '../../providers/add_goal_provider.dart';
-
 import '../../utils/date_format_helper.dart';
 import '../widgets/amount_input_field.dart';
 import '../widgets/transaction_field_tile.dart';
@@ -35,9 +34,7 @@ class AddGoalView extends HookConsumerWidget {
     // Initialize controllers
     final titleController = useTextEditingController(text: "");
     final targetController = useTextEditingController(text: "");
-    final currentController = useTextEditingController(
-      text: "",
-    ); // Removed current amount edit for simplicity in MVP, or can add back if needed
+    final currentController = useTextEditingController(text: "");
 
     // Logic to set controllers when data loads
     useEffect(() {
@@ -75,8 +72,6 @@ class AddGoalView extends HookConsumerWidget {
       enableNegative: false,
     );
 
-    // Categories (reuse income/expense or define goal specific?)
-    // Using expense categories for now as they represent spending/saving areas
     final categories = AppCategories.getExpenseCategories();
     final selectedCategory = categories.firstWhere(
       (c) => c.name.toLowerCase() == state.categoryId.toLowerCase(),
@@ -102,80 +97,51 @@ class AddGoalView extends HookConsumerWidget {
           ),
         ),
         centerTitle: true,
-        // actions: [
-        //   TextButton(
-        //     onPressed: state.isLoading
-        //         ? null
-        //         : () async {
-        //             final success = await notifier.saveGoal(
-        //               title: titleController.text,
-        //               targetAmount: targetController.text,
-        //               currentAmount: currentController.text,
-        //             );
-        //             if (context.mounted) {
-        //               if (success) {
-        //                 Navigator.pop(context);
-        //               } else {
-        //                 final errorMsg = ref.read(addGoalProvider).errorMessage;
-        //                 if (errorMsg != null) {
-        //                   ScaffoldMessenger.of(context).showSnackBar(
-        //                     SnackBar(
-        //                       content: Text(errorMsg),
-        //                       backgroundColor: Colors.red,
-        //                     ),
-        //                   );
-        //                 }
-        //               }
-        //             }
-        //           },
-        //     child: state.isLoading
-        //         ? SizedBox(
-        //             width: 20.w,
-        //             height: 20.w,
-        //             child: CircularProgressIndicator(
-        //               strokeWidth: 2,
-        //               color: AppColors.primary,
-        //             ),
-        //           )
-        //         : Text(
-        //             "Save",
-        //             style: TextStyleHelper.textStyle16(
-        //               color: AppColors.primary,
-        //               fontWeight: FontWeight.w600,
-        //             ),
-        //           ),
-        //   ),
-        // ],
       ),
-      body: _buildBody(
-        context,
-        ref,
-        state,
-        notifier,
-        titleController,
-        targetController,
-        currentController,
-        currencyFormatter,
-        categories,
-        selectedCategory,
-        isEditing,
+      body: AddGoalBody(
+        goalId: goalId,
+        state: state,
+        notifier: notifier,
+        titleController: titleController,
+        targetController: targetController,
+        currentController: currentController,
+        formatter: currencyFormatter,
+        categories: categories,
+        selectedCategory: selectedCategory,
+        isEditing: isEditing,
       ),
     );
   }
+}
 
-  Widget _buildBody(
-    BuildContext context,
-    WidgetRef ref,
-    AddGoalState state,
-    AddGoalNotifier notifier,
-    TextEditingController titleController,
-    TextEditingController targetController,
-    TextEditingController currentController,
-    TextInputFormatter formatter,
-    List<CategoryModel> categories,
-    CategoryModel selectedCategory,
-    bool isEditing,
-  ) {
+class AddGoalBody extends StatelessWidget {
+  final String? goalId;
+  final AddGoalState state;
+  final AddGoalNotifier notifier;
+  final TextEditingController titleController;
+  final TextEditingController targetController;
+  final TextEditingController currentController;
+  final TextInputFormatter formatter;
+  final List<CategoryModel> categories;
+  final CategoryModel selectedCategory;
+  final bool isEditing;
+
+  const AddGoalBody({
+    super.key,
+    this.goalId,
+    required this.state,
+    required this.notifier,
+    required this.titleController,
+    required this.targetController,
+    required this.currentController,
+    required this.formatter,
+    required this.categories,
+    required this.selectedCategory,
+    required this.isEditing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     if (state.isLoading && state.id == null && isEditing) {
       return const LoadingWidget(message: "Loading goal...");
     }
@@ -222,46 +188,57 @@ class AddGoalView extends HookConsumerWidget {
             hintText: "Goal Title (e.g. New Car)",
             icon: FontAwesomeIcons.bullseye,
           ),
-          Divider(height: 1, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, color: Colors.grey.withValues(alpha: 0.2)),
 
           SizedBox(height: 20.h),
 
           // Category
-          TransactionFieldTile(
-            icon: selectedCategory.icon,
-            label: "Category",
-            value: selectedCategory.name,
-            iconColor: selectedCategory.color,
-            onTap: () {
-              CategoryPickerSheet.show(
-                context: context,
-                ref: ref,
-                categories: categories,
-                selectedCategory: selectedCategory, // Pass current
-                onCategorySelected: (cat) => notifier.setCategoryId(cat.id),
+          Consumer(
+            builder: (context, ref, _) {
+              return TransactionFieldTile(
+                icon: selectedCategory.icon,
+                label: "Category",
+                value: selectedCategory.name,
+                iconColor: selectedCategory.color,
+                onTap: () {
+                  CategoryPickerSheet.show(
+                    context: context,
+                    ref: ref,
+                    categories: categories,
+                    selectedCategory: selectedCategory,
+                    onCategorySelected: (cat) => notifier.setCategoryId(cat.id),
+                  );
+                },
               );
             },
           ),
           SizedBox(height: 20.h),
 
           // 3. DATE
-          TransactionFieldTile(
-            icon: FontAwesomeIcons.calendarDays,
-            label: "Deadline",
-            value: DateFormatHelper.formatDate(state.deadline),
-            onTap: () => DateTimePickerSheet.show(
-              context: context,
-              ref: ref,
-              currentDate: state.deadline,
-              currentTime: state.selectedTime,
-              onDateChanged: (date) => notifier.setDate(date),
-              onTimeChanged: (time) => notifier.setTime(time),
-            ),
+          Consumer(
+            builder: (context, ref, _) {
+              return TransactionFieldTile(
+                icon: FontAwesomeIcons.calendarDays,
+                label: "Deadline",
+                value: DateFormatHelper.formatDate(state.deadline),
+                onTap: () => DateTimePickerSheet.show(
+                  context: context,
+                  ref: ref,
+                  currentDate: state.deadline,
+                  currentTime: state.selectedTime,
+                  onDateChanged: (date) => notifier.setDate(date),
+                  onTimeChanged: (time) => notifier.setTime(time),
+                ),
+              );
+            },
           ),
 
           if (isEditing) ...[
             SizedBox(height: 20.h),
-            _buildStatusDropdown(context, state.status, notifier),
+            GoalStatusDropdown(
+              currentStatus: state.status,
+              onChanged: notifier.setStatus,
+            ),
             SizedBox(height: 20.h),
             // Current Amount (editable during edit)
             Column(
@@ -286,83 +263,113 @@ class AddGoalView extends HookConsumerWidget {
           ],
 
           SizedBox(height: 40.h),
-          ElevatedButton(
-            style: ButtonStyle(
-              backgroundColor: MaterialStateProperty.all(Colors.cyan),
-              shape: MaterialStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              fixedSize: MaterialStateProperty.all(Size(double.infinity, 50.h)),
-            ),
-            onPressed: state.isLoading
-                ? null
-                : () async {
-                    final success = await notifier.saveGoal(
-                      title: titleController.text,
-                      targetAmount: targetController.text,
-                      currentAmount: currentController.text,
-                    );
-                    if (context.mounted) {
-                      if (success) {
-                        context.pop();
-                      } else {
-                        final errorMsg = ref.read(addGoalProvider).errorMessage;
-                        if (errorMsg != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(errorMsg),
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      }
-                    }
-                  },
-            child: state.isLoading
-                ? SizedBox(
-                    width: 20.w,
-                    height: 20.w,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
+          Consumer(
+            builder: (context, ref, _) {
+              return ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.all(Colors.cyan),
+                  shape: WidgetStateProperty.all(
+                    RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
                     ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    mainAxisSize: MainAxisSize.max,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Save',
-                        style: TextStyleHelper.textStyle20(
-                          color: AppColors.black.withOpacity(0.8),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        color: AppColors.black.withOpacity(0.8),
-                        size: 24.sp,
-                      ),
-                    ],
                   ),
+                  fixedSize: WidgetStateProperty.all(
+                    Size(double.infinity, 50.h),
+                  ),
+                ),
+                onPressed: state.isLoading
+                    ? null
+                    : () async {
+                        final success = await notifier.saveGoal(
+                          title: titleController.text,
+                          targetAmount: targetController.text,
+                          currentAmount: currentController.text,
+                        );
+                        if (context.mounted) {
+                          if (success) {
+                            context.pop();
+                          } else {
+                            final errorMsg =
+                                ref.read(addGoalProvider).errorMessage;
+                            if (errorMsg != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(errorMsg),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        }
+                      },
+                child: state.isLoading
+                    ? SizedBox(
+                        width: 20.w,
+                        height: 20.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        mainAxisSize: MainAxisSize.max,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Save',
+                            style: TextStyleHelper.textStyle20(
+                              color: AppColors.black.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            color: AppColors.black.withValues(alpha: 0.8),
+                            size: 24.sp,
+                          ),
+                        ],
+                      ),
+              );
+            },
           ),
+          SizedBox(height: 24.h),
         ],
       ),
     );
   }
+}
 
-  Widget _buildStatusDropdown(
-    BuildContext context,
-    GoalStatus currentStatus,
-    AddGoalNotifier notifier,
-  ) {
+class GoalStatusDropdown extends StatelessWidget {
+  final GoalStatus currentStatus;
+  final ValueChanged<GoalStatus> onChanged;
+
+  const GoalStatusDropdown({
+    super.key,
+    required this.currentStatus,
+    required this.onChanged,
+  });
+
+  static Color getStatusColor(GoalStatus status) {
+    switch (status) {
+      case GoalStatus.active:
+        return AppColors.primary;
+      case GoalStatus.reached:
+        return AppColors.success;
+      case GoalStatus.paused:
+        return AppColors.warning;
+      case GoalStatus.cancelled:
+      case GoalStatus.failed:
+        return AppColors.error;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.withOpacity(0.3)),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: DropdownButtonHideUnderline(
@@ -375,32 +382,19 @@ class AddGoalView extends HookConsumerWidget {
               child: Text(
                 status.name.toUpperCase(),
                 style: TextStyleHelper.textStyle14(
-                  color: _getStatusColor(status),
+                  color: getStatusColor(status),
                   fontWeight: FontWeight.bold,
                 ),
               ),
             );
           }).toList(),
           onChanged: (val) {
-            if (val != null) notifier.setStatus(val);
+            if (val != null) {
+              onChanged(val);
+            }
           },
         ),
       ),
     );
-  }
-
-  Color _getStatusColor(GoalStatus status) {
-    switch (status) {
-      case GoalStatus.active:
-        return AppColors.primary;
-      case GoalStatus.reached:
-        return AppColors.success;
-      case GoalStatus.paused:
-        return AppColors.warning;
-      case GoalStatus.cancelled:
-        return AppColors.error;
-      case GoalStatus.failed:
-        return AppColors.error;
-    }
   }
 }

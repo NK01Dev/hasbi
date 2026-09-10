@@ -41,7 +41,7 @@ class ExpandableFab extends ConsumerWidget {
           height: isOpen ? 250.h : 64.w,
           decoration: BoxDecoration(
             color: isOpen
-                ? Colors.black.withOpacity(0.1) // Subtle pill background
+                ? Colors.black.withValues(alpha: 0.1) // Subtle pill background
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(32.r),
           ),
@@ -84,7 +84,7 @@ class ExpandableFab extends ConsumerWidget {
   }
 
   void _toggle(WidgetRef ref, bool value) {
-    ref.read(fabExpandedProvider.notifier).state = value;
+    ref.read(fabExpandedProvider.notifier).set(value);
   }
 
   void _closeThen(WidgetRef ref, VoidCallback action) {
@@ -181,7 +181,7 @@ class _MainFab extends StatelessWidget {
           boxShadow: [
             if (!isOpen)
               BoxShadow(
-                color: const Color(0xFF3F51B5).withOpacity(0.4),
+                color: const Color(0xFF3F51B5).withValues(alpha: 0.4),
                 blurRadius: 12,
                 offset: const Offset(0, 6),
               ),
@@ -213,7 +213,7 @@ class _Backdrop extends StatelessWidget {
         onTap: onClose,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-          child: Container(color: Colors.black.withOpacity(0.1)),
+          child: Container(color: Colors.black.withValues(alpha: 0.1)),
         ),
       ),
     );

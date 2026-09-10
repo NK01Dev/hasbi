@@ -5,8 +5,8 @@ import 'package:hasbi/core/theme/spacing_helper.dart';
 import 'package:hasbi/core/theme/text_styles.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import '../../providers/stats_provider.dart';
 import '../../providers/transaction_provider.dart';
+
 
 class DayTimelineWidget extends ConsumerWidget {
   final DateTime selectedDate;
@@ -24,7 +24,7 @@ class DayTimelineWidget extends ConsumerWidget {
         borderRadius: BorderRadius.circular(SpacingHelper.lg),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -101,7 +101,7 @@ class DayTimelineWidget extends ConsumerWidget {
         fontWeight: FontWeight.bold,
       ),
       dayStrStyle: TextStyleHelper.textStyle10(
-        color: Colors.white.withOpacity(0.9),
+        color: Colors.white.withValues(alpha: 0.9),
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
@@ -122,14 +122,14 @@ class DayTimelineWidget extends ConsumerWidget {
         fontWeight: FontWeight.bold,
       ),
       dayStrStyle: TextStyleHelper.textStyle10(
-        color: const Color(0xFF5B7FFF).withOpacity(0.7),
+        color: const Color(0xFF5B7FFF).withValues(alpha: 0.7),
         fontWeight: FontWeight.w600,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF5B7FFF).withOpacity(0.1),
+        color: const Color(0xFF5B7FFF).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(SpacingHelper.xs),
         border: Border.all(
-          color: const Color(0xFF5B7FFF).withOpacity(0.3),
+          color: const Color(0xFF5B7FFF).withValues(alpha: 0.3),
           width: 1,
         ),
       ),

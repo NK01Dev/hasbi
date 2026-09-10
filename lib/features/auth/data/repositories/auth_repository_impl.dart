@@ -1,12 +1,10 @@
 import 'package:appwrite/appwrite.dart';
-import 'package:logging/logging.dart';
 import 'package:appwrite/enums.dart'; // ignore: unused_import
 import 'package:appwrite/models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/config/appwrite_config.dart';
 import '../../../../core/config/environment.dart';
 import '../../../../core/storage/hive_service.dart';
-import '../../../../core/utils/app_logger.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../models/user_model.dart';
 
@@ -16,9 +14,9 @@ class AuthRepositoryImpl implements AuthRepository {
   final Account _account;
   final Databases _databases;
   final HiveService _hive = HiveService();
-  final AppLogger _logger = AppLogger();
 
   AuthRepositoryImpl(this._account, this._databases);
+
 
   @override
   Future<bool> isUserLoggedIn() async {

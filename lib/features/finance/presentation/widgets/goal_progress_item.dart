@@ -81,7 +81,7 @@ class GoalProgressItem extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16.r),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -127,7 +127,7 @@ class GoalProgressItem extends ConsumerWidget {
                       builder: (context, value, _) {
                         return LinearProgressIndicator(
                           value: value,
-                          backgroundColor: AppColors.grey.withOpacity(0.2),
+                          backgroundColor: AppColors.grey.withValues(alpha: 0.2),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             value >= 1.0
                                 ? AppColors.success
@@ -186,8 +186,8 @@ class _StatusChip extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: isCompleted
-            ? AppColors.success.withOpacity(0.15)
-            : AppColors.primary.withOpacity(0.15),
+            ? AppColors.success.withValues(alpha: 0.15)
+            : AppColors.primary.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20.r),
       ),
       child: Text(

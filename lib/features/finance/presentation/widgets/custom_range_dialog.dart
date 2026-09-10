@@ -1,4 +1,3 @@
-import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hasbi/core/theme/spacing_helper.dart';
@@ -6,8 +5,8 @@ import 'package:hasbi/core/theme/text_styles.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../providers/stats_provider.dart';
 import '../../providers/transaction_provider.dart';
+
 
 class CustomRangeDialog extends ConsumerStatefulWidget {
   final DateTimeRange? initialRange;
@@ -167,8 +166,8 @@ class _CustomRangeDialogState extends ConsumerState<CustomRangeDialog> {
       ),
       decoration: BoxDecoration(
         color: _selectionMode == 'start'
-            ? const Color(0xFF5B7FFF).withOpacity(0.1)
-            : Colors.green.withOpacity(0.1),
+            ? const Color(0xFF5B7FFF).withValues(alpha: 0.1)
+            : Colors.green.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(SpacingHelper.xs),
       ),
       child: Row(
@@ -294,8 +293,8 @@ class _DateChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: isActive
                 ? (label == 'Start'
-                ? const Color(0xFF5B7FFF).withOpacity(0.1)
-                : Colors.green.withOpacity(0.1))
+                ? const Color(0xFF5B7FFF).withValues(alpha: 0.1)
+                : Colors.green.withValues(alpha: 0.1))
                 : Colors.grey.shade100,
             borderRadius: BorderRadius.circular(SpacingHelper.xs),
             border: Border.all(

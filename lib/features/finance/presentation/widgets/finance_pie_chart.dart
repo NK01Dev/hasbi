@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:hasbi/core/theme/app_colors.dart';
@@ -86,8 +86,9 @@ class _FinancePieChartState extends ConsumerState<FinancePieChart> with SingleTi
           margin: EdgeInsets.all(SpacingHelper.xs),
           selectionGesture: ActivationMode.singleTap,
           onSelectionChanged: (SelectionArgs args) {
-            ref.read(pieChartTouchedIndexProvider.notifier).setIndex(args.pointIndex ?? -1);
+            ref.read(pieChartTouchedIndexProvider.notifier).setIndex(args.pointIndex);
           },
+
           annotations: <CircularChartAnnotation>[
             CircularChartAnnotation(
               widget: Container(
@@ -97,7 +98,7 @@ class _FinancePieChartState extends ConsumerState<FinancePieChart> with SingleTi
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),

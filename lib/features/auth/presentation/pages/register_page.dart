@@ -23,7 +23,6 @@ class RegisterPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final fullNameController = useTextEditingController();
-    // final lastNameController = useTextEditingController();
     final emailController = useTextEditingController();
     final passwordController = useTextEditingController();
     final ageController = useTextEditingController();
@@ -38,10 +37,17 @@ class RegisterPage extends HookConsumerWidget {
         error: (message) => AppFlushbar.showError(context, message),
         authenticated: (user) {
           AppFlushbar.showSuccess(context, "Welcome, ${user.fullName}!");
-          _clearControllers([fullNameController, emailController, passwordController, ageController]);
+          _clearControllers([
+            fullNameController,
+            emailController,
+            passwordController,
+            ageController,
+          ]);
           selectedGender.value = "Male";
           Future.delayed(const Duration(milliseconds: 800), () {
-            if (context.mounted) context.go(AppRoutePaths.dashboard);
+            if (context.mounted) {
+              context.go(AppRoutePaths.dashboard);
+            }
           });
         },
         orElse: () {},
@@ -54,180 +60,219 @@ class RegisterPage extends HookConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary, size: 18.w),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: AppColors.textPrimary,
+            size: 18.w,
+          ),
           onPressed: () => context.pop(),
         ),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 600.w), // Max width for web/tablet
+            constraints: BoxConstraints(maxWidth: 600.w),
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: SpacingHelper.lg),
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // --- Header ---
-                  Text(
-                    "Create Account",
-                    style: TextStyleHelper.textStyle24(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.bold,
+              child: Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // --- Header ---
+                    Text(
+                      "Create Account",
+                      style: TextStyleHelper.textStyle24(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    "Fill in your details to get started",
-                    style: TextStyleHelper.textStyle14(color: AppColors.textSecondary),
-                  ),
-                  SizedBox(height: 32.h),
-
-
-                 _buildField(
-                   fullNameController,
-                          "Full Name",
-                          Icons.person_outline,
-                          validator: (v) => v!.isEmpty ? "Required" : null,
-                        ),
-
-
-
-                  SizedBox(height: 16.h),
-
-                  // --- Contact ---
-                  _buildField(
-                    emailController,
-                    "Email Address",
-                    Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: (v) {
-                      if (v!.isEmpty) return "Required";
-                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) return "Invalid email";
-                      return null;
-                    },
-                  ),
-                  SizedBox(height: 16.h),
-
-                  _buildField(
-                    passwordController,
-                    "Password",
-                    Icons.lock_outline,
-                    obscure: obscurePassword.value,
-                    suffixIcon: GestureDetector(
-                      onTap: () => obscurePassword.value = !obscurePassword.value,
-                      child: Icon(
-                        obscurePassword.value ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    SizedBox(height: 8.h),
+                    Text(
+                      "Fill in your details to get started",
+                      style: TextStyleHelper.textStyle14(
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    validator: (v) => (v!.length < 6) ? "Min 6 characters" : null,
-                  ),
-                  SizedBox(height: 16.h),
+                    SizedBox(height: 32.h),
 
-                  // --- Personal Info Row ---
+                    AuthInputField(
+                      controller: fullNameController,
+                      label: "Full Name",
+                      icon: Icons.person_outline,
+                      validator: (v) =>
+                          (v == null || v.isEmpty) ? "Required" : null,
+                    ),
 
-                        _buildField(
-                          ageController,
-                          "Age",
-                          Icons.cake_outlined,
-                          keyboardType: TextInputType.number,
-                          validator: (v) => v!.isEmpty ? "Required" : null,
-                        ),
+                    SizedBox(height: 16.h),
 
-                  SizedBox(height: 16.h),
-               _buildGenderSelector(selectedGender),
+                    // --- Contact ---
+                    AuthInputField(
+                      controller: emailController,
+                      label: "Email Address",
+                      icon: Icons.email_outlined,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return "Required";
+                        if (!RegExp(
+                          r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                        ).hasMatch(v)) {
+                          return "Invalid email";
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16.h),
 
-                  SizedBox(height: 32.h),
-
-                  // --- Button ---
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56.h,
-                    child: ElevatedButton(
-                      onPressed: authState.maybeWhen(
-                        loading: () => null,
-                        orElse: () => () {
-                          if (formKey.currentState?.validate() ?? false) {
-                            final age = int.tryParse(ageController.text) ?? 0;
-                            ref.read(authProvider.notifier).register(
-                              email: emailController.text.trim(),
-                              password: passwordController.text.trim(),
-                              fullName: fullNameController.text.trim(),
-                              age: age,
-                              gender: selectedGender.value , // Default fallback
-                            );
-                          }
-                        },
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shadowColor: AppColors.primary.withOpacity(0.4),
-                        elevation: 4,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16.r),
+                    AuthInputField(
+                      controller: passwordController,
+                      label: "Password",
+                      icon: Icons.lock_outline,
+                      obscure: obscurePassword.value,
+                      suffixIcon: GestureDetector(
+                        onTap: () =>
+                            obscurePassword.value = !obscurePassword.value,
+                        child: Icon(
+                          obscurePassword.value
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          color: AppColors.textSecondary,
                         ),
                       ),
-                      child: authState.maybeWhen(
-                        loading: () => const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                      validator: (v) => (v == null || v.length < 6)
+                          ? "Min 6 characters"
+                          : null,
+                    ),
+                    SizedBox(height: 16.h),
+
+                    // --- Personal Info Row ---
+                    AuthInputField(
+                      controller: ageController,
+                      label: "Age",
+                      icon: Icons.cake_outlined,
+                      keyboardType: TextInputType.number,
+                      validator: (v) =>
+                          (v == null || v.isEmpty) ? "Required" : null,
+                    ),
+
+                    SizedBox(height: 16.h),
+                    GenderSelector(
+                      selectedGender: selectedGender.value,
+                      onChanged: (val) => selectedGender.value = val,
+                    ),
+
+                    SizedBox(height: 32.h),
+
+                    // --- Button ---
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56.h,
+                      child: ElevatedButton(
+                        onPressed: authState.maybeWhen(
+                          loading: () => null,
+                          orElse: () => () {
+                            if (formKey.currentState?.validate() ?? false) {
+                              final age = int.tryParse(ageController.text) ?? 0;
+                              ref.read(authProvider.notifier).register(
+                                email: emailController.text.trim(),
+                                password: passwordController.text.trim(),
+                                fullName: fullNameController.text.trim(),
+                                age: age,
+                                gender: selectedGender.value,
+                              );
+                            }
+                          },
                         ),
-                        orElse: () => Text(
-                          "Create Account",
-                          style: TextStyleHelper.textStyle16(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shadowColor: AppColors.primary.withValues(alpha: 0.4),
+                          elevation: 4,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16.r),
+                          ),
+                        ),
+                        child: authState.maybeWhen(
+                          loading: () => const SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2.5,
+                            ),
+                          ),
+                          orElse: () => Text(
+                            "Create Account",
+                            style: TextStyleHelper.textStyle16(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(height: 24.h),
+                    SizedBox(height: 24.h),
 
-                  // --- Footer ---
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Already have an account? ",
-                        style: TextStyleHelper.textStyle14(color: AppColors.textSecondary),
-                      ),
-                      TextButton(
-                        onPressed: () => context.pop(),
-                        child: Text(
-                          "Login",
+                    // --- Footer ---
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Already have an account? ",
                           style: TextStyleHelper.textStyle14(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                            color: AppColors.textSecondary,
                           ),
                         ),
-                      )
-                    ],
-                  ),
-                ],
+                        TextButton(
+                          onPressed: () => context.pop(),
+                          child: Text(
+                            "Login",
+                            style: TextStyleHelper.textStyle14(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-      ),
     );
   }
 
-  // --- Helper Widgets ---
+  void _clearControllers(List<TextEditingController> controllers) {
+    for (var c in controllers) {
+      c.clear();
+    }
+  }
+}
 
-  Widget _buildField(
-      TextEditingController controller,
-      String label,
-      IconData icon, {
-        bool obscure = false,
-        TextInputType? keyboardType,
-        Widget? suffixIcon,
-        String? Function(String?)? validator,
-      }) {
+class AuthInputField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final bool obscure;
+  final TextInputType? keyboardType;
+  final Widget? suffixIcon;
+  final String? Function(String?)? validator;
+
+  const AuthInputField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.icon,
+    this.obscure = false,
+    this.keyboardType,
+    this.suffixIcon,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
       obscureText: obscure,
@@ -241,12 +286,23 @@ class RegisterPage extends HookConsumerWidget {
       validator: validator,
     );
   }
+}
 
-  Widget _buildGenderSelector(ValueNotifier<String?> selectedGender) {
+class GenderSelector extends StatelessWidget {
+  final String selectedGender;
+  final ValueChanged<String> onChanged;
+
+  const GenderSelector({
+    super.key,
+    required this.selectedGender,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Modern Pill Selector
         Container(
           height: 50.h,
           decoration: BoxDecoration(
@@ -259,12 +315,12 @@ class RegisterPage extends HookConsumerWidget {
               // Male Option
               Expanded(
                 child: GestureDetector(
-                  onTap: () => selectedGender.value = "Male",
+                  onTap: () => onChanged("Male"),
                   child: Container(
                     height: double.infinity,
                     decoration: BoxDecoration(
-                      color: selectedGender.value == "Male"
-                          ? AppColors.primary.withOpacity(0.1)
+                      color: selectedGender == "Male"
+                          ? AppColors.primary.withValues(alpha: 0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -272,8 +328,12 @@ class RegisterPage extends HookConsumerWidget {
                     child: Text(
                       "Male",
                       style: TextStyleHelper.textStyle14(
-                        color: selectedGender.value == "Male" ? AppColors.primary : AppColors.textSecondary,
-                        fontWeight: selectedGender.value == "Male" ? FontWeight.w600 : FontWeight.normal,
+                        color: selectedGender == "Male"
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        fontWeight: selectedGender == "Male"
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                   ),
@@ -282,12 +342,12 @@ class RegisterPage extends HookConsumerWidget {
               // Female Option
               Expanded(
                 child: GestureDetector(
-                  onTap: () => selectedGender.value = "Female",
+                  onTap: () => onChanged("Female"),
                   child: Container(
                     height: double.infinity,
                     decoration: BoxDecoration(
-                      color: selectedGender.value == "Female"
-                          ? AppColors.primary.withOpacity(0.1)
+                      color: selectedGender == "Female"
+                          ? AppColors.primary.withValues(alpha: 0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -295,8 +355,12 @@ class RegisterPage extends HookConsumerWidget {
                     child: Text(
                       "Female",
                       style: TextStyleHelper.textStyle14(
-                        color: selectedGender.value == "Female" ? AppColors.primary : AppColors.textSecondary,
-                        fontWeight: selectedGender.value == "Female" ? FontWeight.w600 : FontWeight.normal,
+                        color: selectedGender == "Female"
+                            ? AppColors.primary
+                            : AppColors.textSecondary,
+                        fontWeight: selectedGender == "Female"
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                   ),
@@ -307,9 +371,5 @@ class RegisterPage extends HookConsumerWidget {
         ),
       ],
     );
-  }
-
-  void _clearControllers(List<TextEditingController> controllers) {
-    for (var c in controllers) c.clear();
   }
 }

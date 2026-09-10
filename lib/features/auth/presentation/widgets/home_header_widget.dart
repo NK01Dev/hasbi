@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart'; // Using screenutil from your snippet (.r)
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart'; // Recommended for images
-
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import '../../../../core/router/app_route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/text_styles.dart';
@@ -15,11 +13,6 @@ import '../providers/user_provider.dart';
 class HomeHeaderWidget extends ConsumerWidget {
   const HomeHeaderWidget({super.key});
 
-  String _formatDate(DateTime date) {
-    // Output format: Mon, 11 Jan 2026
-    return DateFormat('EEE, d MMM yyyy').format(date);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserProvider);
@@ -28,111 +21,62 @@ class HomeHeaderWidget extends ConsumerWidget {
       data: (user) {
         if (user == null) return const SizedBox.shrink();
 
-
         return StaggeredEntrance(
-
           index: 0,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.max,
             children: [
-              // Profile Avatar
-
               SizedBox(width: 15.w),
-              // Greeting & Date Column
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                     'i, ${user.fullName} ' , // Uses fullName from UserModel
-                      style: TextStyleHelper.textStyle20(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.black,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 2.h),
-
-                    Text(
-                      "Manage your finances easily",
-                      style: TextStyleHelper.textStyle12(
+                      'Welcome back',
+                      style: TextStyleHelper.textStyle14(
                         color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w400,
                       ),
                     ),
-
-                    // User Name: Kamal
+                    SizedBox(height: 4.h),
+                    Text(
+                      user.fullName,
+                      style: TextStyleHelper.textStyle18(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ],
                 ),
               ),
               GestureDetector(
-                // Optional: Navigate to Profile Page
-                onTap: () {
-                  context.push(AppRoutePaths.profile);
-                  // Scaffold.of(context).openDrawer();
-                },
-                /**
-                 *    CircleAvatar(
-                    radius: 24.r,
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
-                    child: Icon(Icons.person_outline, size: 24.sp, color: AppColors.primary),
-                 */
+                onTap: () => context.push(AppRoutePaths.profile),
                 child: CircleAvatar(
                   radius: 24.r,
-                  backgroundColor: AppColors.primary.withOpacity(0.1),
+                  backgroundColor: AppColors.primaryLight,
                   backgroundImage: _getAvatarProvider(user),
-                  child: user.userAvatar == null || user.userAvatar!.isEmpty
-                      ? Icon(Icons.person_outline, color: AppColors.primary, size: 24.sp)
-                      : null, // Hide icon if image exists
+                  child: _getAvatarProvider(user) == null
+                      ? Text(
+                          user.fullName.isNotEmpty
+                              ? user.fullName[0].toUpperCase()
+                              : 'U',
+                          style: TextStyleHelper.textStyle16(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ],
           ),
         );
       },
-      /**
-       *   StaggeredEntrance(
-          index: 0,
-          child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-          Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-          Text(
-          "Hi, $userName",
-          style: TextStyleHelper.textStyle20(
-          fontWeight: FontWeight.bold,
-          color: AppColors.black,
-          ),
-          ),
-          Text(
-          "Manage your finances easily",
-          style: TextStyleHelper.textStyle12(
-          color: AppColors.textSecondary,
-          fontWeight: FontWeight.w400,
-          ),
-          ),
-          ],
-          ),
-          CircleAvatar(
-          radius: 24.r,
-          backgroundColor: AppColors.primary.withOpacity(0.1),
-          child: Icon(Icons.person_outline, size: 24.sp, color: AppColors.primary),
-          ),
-          ],
-          ),
-          );
-       */
-      loading: () => _buildSkeleton(),
-      error: (error, stack) => _buildError(),
+      loading: () => const HomeHeaderSkeleton(),
+      error: (error, stack) => const HomeHeaderError(),
     );
   }
-
-  // --- Helper Methods ---
 
   ImageProvider? _getAvatarProvider(UserModel user) {
     if (user.userAvatar != null && user.userAvatar!.isNotEmpty) {
@@ -140,8 +84,13 @@ class HomeHeaderWidget extends ConsumerWidget {
     }
     return null;
   }
+}
 
-  Widget _buildSkeleton() {
+class HomeHeaderSkeleton extends StatelessWidget {
+  const HomeHeaderSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -157,9 +106,13 @@ class HomeHeaderWidget extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Widget _buildError() {
-    // Fallback UI if data fetch fails
+class HomeHeaderError extends StatelessWidget {
+  const HomeHeaderError({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
         Text(

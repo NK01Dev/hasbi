@@ -21,8 +21,8 @@ class DashboardPage extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
     final index = ref.watch(navIndexProvider);
+
     final pageController = usePageController(initialPage: index);
 
     ref.listen<int>(navIndexProvider, (prev, next) {

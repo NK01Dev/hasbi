@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hasbi/core/theme/spacing_helper.dart';
 import 'package:hasbi/core/theme/text_styles.dart';
+import 'package:hasbi/core/theme/spacing_helper.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../providers/stats_provider.dart';
-import '../../providers/transaction_provider.dart';
 import 'custom_range_dialog.dart';
 
 class CustomRangeSelector extends ConsumerWidget {
@@ -28,7 +26,7 @@ class CustomRangeSelector extends ConsumerWidget {
           borderRadius: BorderRadius.circular(SpacingHelper.lg),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -36,10 +34,10 @@ class CustomRangeSelector extends ConsumerWidget {
         ),
         child: Column(
           children: [
-            _buildHeaderRow(),
+            RangeSelectorHeaderRow(customRange: customRange),
             if (customRange != null) ...[
               SizedBox(height: SpacingHelper.xs),
-              _buildSelectedRangeDisplay(),
+              SelectedRangeDisplay(customRange: customRange!),
             ],
           ],
         ),
@@ -47,13 +45,29 @@ class CustomRangeSelector extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeaderRow() {
+  void _showCustomRangeDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return CustomRangeDialog(initialRange: customRange);
+      },
+    );
+  }
+}
+
+class RangeSelectorHeaderRow extends StatelessWidget {
+  final DateTimeRange? customRange;
+
+  const RangeSelectorHeaderRow({super.key, this.customRange});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
         Container(
           padding: EdgeInsets.all(SpacingHelper.xs),
           decoration: BoxDecoration(
-            color: const Color(0xFF5B7FFF).withOpacity(0.1),
+            color: const Color(0xFF5B7FFF).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(SpacingHelper.xs),
           ),
           child: Icon(
@@ -65,7 +79,9 @@ class CustomRangeSelector extends ConsumerWidget {
         SizedBox(width: SpacingHelper.xs),
         Expanded(
           child: Text(
-            customRange == null ? 'Select Custom Date Range' : 'Custom Range Selected',
+            customRange == null
+                ? 'Select Custom Date Range'
+                : 'Custom Range Selected',
             style: TextStyleHelper.textStyle14(
               fontWeight: FontWeight.w600,
               color: Colors.black87,
@@ -80,18 +96,25 @@ class CustomRangeSelector extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Widget _buildSelectedRangeDisplay() {
+class SelectedRangeDisplay extends StatelessWidget {
+  final DateTimeRange customRange;
+
+  const SelectedRangeDisplay({super.key, required this.customRange});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: SpacingHelper.md,
         vertical: SpacingHelper.xxs,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF5B7FFF).withOpacity(0.06),
+        color: const Color(0xFF5B7FFF).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(SpacingHelper.sm),
         border: Border.all(
-          color: const Color(0xFF5B7FFF).withOpacity(0.1),
+          color: const Color(0xFF5B7FFF).withValues(alpha: 0.1),
           width: 1,
         ),
       ),
@@ -99,7 +122,7 @@ class CustomRangeSelector extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            DateFormat('MMM dd').format(customRange!.start),
+            DateFormat('MMM dd').format(customRange.start),
             style: TextStyleHelper.textStyle13(
               fontWeight: FontWeight.w600,
               color: const Color(0xFF5B7FFF),
@@ -112,7 +135,7 @@ class CustomRangeSelector extends ConsumerWidget {
             ),
           ),
           Text(
-            DateFormat('MMM dd, yyyy').format(customRange!.end),
+            DateFormat('MMM dd, yyyy').format(customRange.end),
             style: TextStyleHelper.textStyle13(
               fontWeight: FontWeight.w600,
               color: const Color(0xFF5B7FFF),
@@ -120,15 +143,6 @@ class CustomRangeSelector extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-
-  void _showCustomRangeDialog(BuildContext context, WidgetRef ref) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return CustomRangeDialog(initialRange: customRange);
-      },
     );
   }
 }

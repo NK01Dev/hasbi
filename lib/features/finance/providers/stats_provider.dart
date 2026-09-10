@@ -118,9 +118,7 @@ class PieChartTouchedIndex extends _$PieChartTouchedIndex {
 class StatisticsNotifier extends _$StatisticsNotifier {
   @override
   FutureOr<StatisticsData> build(String userId) async {
-    final raw =
-        await ref.watch(rawFinanceDataProvider(userId).future)
-            as FinanceRawData;
+    final raw = await ref.watch(rawFinanceDataProvider(userId).future);
     final period = ref.watch(statisticsControllerProvider);
     final anchorDate = ref.watch(selectedDateProvider);
     final filterMode = ref.watch(statsFilterProvider);
@@ -250,8 +248,8 @@ Future<StatisticsData> _processStats({
     StatsPeriod period,
   ) {
     final List<DailySpending> trend = [];
-    final hasDate = (dynamic e) => e.date;
-    final hasAmount = (dynamic e) => e.amount;
+    DateTime hasDate(dynamic e) => e.date as DateTime;
+    double hasAmount(dynamic e) => (e.amount as num).toDouble();
 
     switch (period) {
       case StatsPeriod.day:

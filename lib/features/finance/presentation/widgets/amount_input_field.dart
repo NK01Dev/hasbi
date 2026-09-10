@@ -34,7 +34,7 @@ class AmountInputField extends StatelessWidget {
           child: Text(
             '\$',
             style: TextStyleHelper.textStyle32(
-              color: AppColors.grey.withOpacity(0.5),
+              color: AppColors.grey.withValues(alpha: 0.5),
               fontWeight: FontWeight.bold,
             ).copyWith(fontSize: 40.sp),
           ),
@@ -46,7 +46,7 @@ class AmountInputField extends StatelessWidget {
             inputFormatters: [formatter],
             textAlign: TextAlign.center,
             style: TextStyleHelper.textStyle32(
-              color: primaryColor ?? AppColors.black.withOpacity(0.8),
+              color: primaryColor ?? AppColors.black.withValues(alpha: 0.8),
               fontWeight: FontWeight.bold,
             ).copyWith(fontSize: 56.sp),
             decoration: InputDecoration(
@@ -54,7 +54,7 @@ class AmountInputField extends StatelessWidget {
               hintStyle: TextStyle(
                 fontSize: 56.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha: 0.3),
               ),
               border: InputBorder.none,
               contentPadding: EdgeInsets.zero,

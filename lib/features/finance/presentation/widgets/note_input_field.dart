@@ -52,7 +52,7 @@ class NoteInputField extends StatelessWidget {
             ],
           ),
         ),
-        Divider(height: 1, color: Colors.grey.withOpacity(0.2)),
+        Divider(height: 1, color: Colors.grey.withValues(alpha: 0.2)),
       ],
     );
   }
